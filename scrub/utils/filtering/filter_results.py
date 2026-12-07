@@ -184,7 +184,7 @@ def duplicate_check(warning, warning_log):
 
 
 def filter_results(warning_list, output_file, filtering_file, ignore_query_file, source_root, enable_micro_filtering,
-                   enable_external_warnings):
+                   enable_external_warnings, initial_warning_types=None):
     """This function performs the filtering, including all other filtering functions.
 
     Inputs:
@@ -195,6 +195,7 @@ def filter_results(warning_list, output_file, filtering_file, ignore_query_file,
         - source_root: Absolute path to the top level directory of the source code [string]
         - enable_micro_filtering: Flag to enable/disable micro filtering [logical]
         - enable_external_warnings: Flag to enable/disable external warnings [logical]
+        - initial_warning_types: List of valid warning types to use as a starting point [list of string]
 
     Outputs:
         - output_file: All filtered results are written to the output_file
@@ -203,6 +204,8 @@ def filter_results(warning_list, output_file, filtering_file, ignore_query_file,
     # Initialize the variables
     filtered_warnings = []
     valid_warning_types = []
+    if isinstance(initial_warning_types, list):
+        valid_warning_types.extend(initial_warning_types)
     if output_file.stem == 'p10':
         valid_warning_types.append('p10')
 
