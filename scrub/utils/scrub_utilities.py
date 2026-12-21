@@ -1,5 +1,6 @@
 import re
 import os
+import shlex
 import sys
 import time
 import json
@@ -207,16 +208,18 @@ def execute_command(call_string, my_env, output_file=None, interactive=False):
 
     # Execute the call string and capture the output
     with Spinner():
+        command_parts = _construct_command_parts(call_string)
         if interactive:
-            proc = subprocess.Popen(call_string, shell=True, env=my_env, encoding='utf-8')
+            proc = subprocess.Popen(command_parts, shell=False, env=my_env, encoding='utf-8')
         else:
-            proc = subprocess.Popen(call_string, shell=True, env=my_env, stdout=subprocess.PIPE,
+            proc = subprocess.Popen(call_string, shell=False, env=my_env, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, encoding='utf-8')
 
-            # Write the output to the logging file
-            for stdout_line in iter(proc.stdout.readline, ''):
-                logging.debug('        %s', stdout_line.replace('\n', ''))
-                output_data = output_data + stdout_line
+            if proc.stdout is not None:
+                # Write the output to the logging file
+                for stdout_line in iter(proc.stdout.readline, ''):
+                    logging.debug('        %s', stdout_line.replace('\n', ''))
+                    output_data = output_data + stdout_line
 
             # Write results to the output file
             if output_file is not None:
@@ -226,8 +229,9 @@ def execute_command(call_string, my_env, output_file=None, interactive=False):
     # Wait for the process to finish
     proc.wait(timeout=None)
 
+    poll_result = proc.poll()
     # Throw an exception if necessary
-    if proc.poll() > 0:
+    if poll_result and poll_result > 0:
         raise CommandExecutionError
 
 
@@ -473,3 +477,22 @@ def initialize_storage_dir(scrub_conf_data):
         else:
             # Create the scrub working dir
             scrub_conf_data.get('scrub_working_dir').mkdir()
+
+
+def _construct_command_parts(call_string):
+    """
+    Helper function which attempts to convert the given call string into a series of parsed
+    command parts, which can be used to execute a command using subprocess.
+
+    Inputs:
+        - call_string: raw command string to parse.
+
+    Outputs:
+        - Parsed command parts.
+    """
+    parts = shlex.split(call_string)
+    if len(parts) > 0:
+        executable = shutil.which(parts[0])
+        if executable:
+            parts[0] = executable
+    return parts
