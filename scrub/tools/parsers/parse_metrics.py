@@ -156,7 +156,6 @@ def parse_codesonar_metrics(raw_analysis_metrics_file, raw_file_metrics_file, pa
                         cleaned_metrics_data[file_path][metric.get('description')] = file_metric.get('metricValue')
                         cleaned_metrics_data[file_path]['Top-level file instances'] = 1
 
-        print(cleaned_metrics_data)
         # Calculate comment density
         for item in cleaned_metrics_data.keys():
             if int(cleaned_metrics_data[item].get('Code Lines', 0)) != 0:
