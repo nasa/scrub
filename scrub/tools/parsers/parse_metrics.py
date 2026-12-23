@@ -146,18 +146,19 @@ def parse_codesonar_metrics(raw_analysis_metrics_file, raw_file_metrics_file, pa
                     else:
                         print('ERROR: Could not resolve file path {}'.format(file_name))
 
-                    # Add the file to the list
-                    if file_path not in cleaned_metrics_data.keys():
-                        cleaned_metrics_data[file_path] = {}
-                        file_list.append(file_path)
+                    if file_path:
+                        # Add the file to the list
+                        if file_path not in cleaned_metrics_data.keys():
+                            cleaned_metrics_data[file_path] = {}
+                            file_list.append(file_path)
 
-                    # Add the metric to the dictionary
-                    cleaned_metrics_data[file_path][metric.get('description')] = file_metric.get('metricValue')
-                    cleaned_metrics_data[file_path]['Top-level file instances'] = 1
+                        # Add the metric to the dictionary
+                        cleaned_metrics_data[file_path][metric.get('description')] = file_metric.get('metricValue')
+                        cleaned_metrics_data[file_path]['Top-level file instances'] = 1
 
         # Calculate comment density
         for item in cleaned_metrics_data.keys():
-            if int(cleaned_metrics_data[item]['Code Lines']) != 0:
+            if int(cleaned_metrics_data[item].get('Code Lines', 0)) != 0:
                 comment_density = round(int(cleaned_metrics_data[item]['Comment Lines']) /
                                         int(cleaned_metrics_data[item]['Code Lines']) * 100, 2)
             else:
@@ -306,12 +307,15 @@ def parse_coverity_metrics(metrics_directory, parsed_output_file):
     return cleaned_metrics_data
 
 
-def parse(metrics_input, output_file, source_dir, tool):
+def parse(metrics_input, output_file, source_dir, tool, file_metrics_input = None):
     """This function finds the correct parser for each metrics report.
 
     Inputs:
         - metrics_input: Absolute path to the raw metrics file or directory containing metrics files [string]
         - output_file: Absolute path to the parsed output file [string]
+        - source_dir: Path to the root directory containing the source analyzed [string].
+        - tool: The string name for the tool used during analysis [string].
+        - metrics_file_input: Optional path to file-level metrics file (required for CodeSonar) [string].
 
     Outputs:
         - metrics: Dictionary of all parsed metrics [dict]
@@ -324,7 +328,7 @@ def parse(metrics_input, output_file, source_dir, tool):
     if tool == 'sonarqube':
         metrics = parse_sonarqube_metrics(metrics_input, output_file)
     elif tool == 'codesonar':
-        metrics = parse_codesonar_metrics(metrics_input, output_file, source_dir)
+        metrics = parse_codesonar_metrics(metrics_input, file_metrics_input, output_file, source_dir)
     elif tool == 'coverity':
         metrics = parse_coverity_metrics(metrics_input, output_file)
     else:
@@ -335,4 +339,10 @@ def parse(metrics_input, output_file, source_dir, tool):
 
 
 if __name__ == '__main__':
-    parse(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4])
+    parse(
+        pathlib.Path(sys.argv[1]), 
+        pathlib.Path(sys.argv[2]), 
+        pathlib.Path(sys.argv[3]), 
+        sys.argv[4],
+        file_metrics_input=pathlib.Path(sys.argv[5]) if len(sys.argv) > 5 else None
+    )

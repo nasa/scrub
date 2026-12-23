@@ -45,6 +45,7 @@ class Spinner:
         time.sleep(self.delay)
         if exception is not None:
             return False
+        return True
 
 
 def create_dir(directory, required, overwrite=False):

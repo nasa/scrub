@@ -4,7 +4,6 @@ import sys
 import pytest
 import pathlib
 import traceback
-import shutil
 from scrub import scrub_cli
 from scrub.tools.parsers import get_codesonar_warnings
 from scrub.tools.parsers import get_coverity_warnings
