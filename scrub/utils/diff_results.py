@@ -37,7 +37,8 @@ def diff(baseline_scrub_root, comparison_scrub_root):
     """
 
     # Find all the SARIF files in each directory
-    baseline_sarif_files = baseline_scrub_root.joinpath('sarif_results').glob('*.sarif')
+    # The baseline list is searched once per comparison file, so it cannot be a generator
+    baseline_sarif_files = list(baseline_scrub_root.joinpath('sarif_results').glob('*.sarif'))
     comparison_sarif_files = comparison_scrub_root.joinpath('sarif_results').glob('*.sarif')
 
     for comparison_file in comparison_sarif_files:
