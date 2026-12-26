@@ -80,6 +80,8 @@ excluded, with one query listed per line. Query filters must conform to the foll
 **Tool Name**: the name of the tool as specified in the SCRUB output file ID prefix (e.g. if a warning has the ID `coverity005`, the tool name is `coverity`)  
 **Query Name**: Full name of the query as reported in the corresponding SCRUB output file
 
+Blank lines and lines that start with `#` are ignored.
+
 
 ## Micro Filtering
 
