@@ -235,6 +235,28 @@ def execute_command(call_string, my_env, output_file=None, interactive=False):
         raise CommandExecutionError
 
 
+def get_captured_command_handle(call_string, my_env):
+    """This function initializes a process using the given command string and
+    returns a handle to that process, with stdout and stderr piped.
+
+    Inputs:
+        - call_string: Command to execute in the shell [string]
+        - my_env: Environment to use during execution [dict]
+
+    Outputs:
+        - subprocess: a reference to the command subprocess [object]
+    """
+    command_parts = _construct_command_parts(call_string)
+    return subprocess.Popen(
+        command_parts, 
+        shell=False, 
+        env=my_env, 
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, 
+        encoding='utf-8'
+    )
+
+
 def create_logger(log_file, console_logging=logging.INFO):
     """This function creates the logger to be used for logging SCRUB data.
 

@@ -69,8 +69,7 @@ def check_login(bin_dir):
         call_string = bin_dir + '/ccollab info'
 
     # Execute the command
-    proc = subprocess.Popen(call_string, shell=True, env=os.environ.copy(), stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, encoding='utf-8')
+    proc = scrub_utilities.get_captured_command_handle(call_string, os.environ.copy())
     std_out, std_err = proc.communicate()
 
     # Check to see if a user is logged in
