@@ -1,4 +1,3 @@
-import re
 import pathlib
 import logging
 from scrub.tools.parsers import translate_results
@@ -85,10 +84,17 @@ def ignore_query_check(warning_tool, warning_query, ignore_queries_file):
 
         # Iterate through every line of the ignore data
         for ignore_line in ignore_queries:
-            # Split the line and store the values
-            ignore_line_split = list(filter(None, re.split(':', ignore_line.strip())))
-            ignore_tool = ignore_line_split[0].strip().lower()
-            ignore_query = ignore_line_split[1].strip()
+            # Skip blank lines, comments, and anything that is not <Tool Name>:<Query Name>
+            ignore_line = ignore_line.strip()
+            if ignore_line.startswith('#'):
+                continue
+
+            # Split on the first colon only, since query names can contain colons too
+            ignore_tool, _, ignore_query = ignore_line.partition(':')
+            ignore_tool = ignore_tool.strip().lower()
+            ignore_query = ignore_query.strip()
+            if not ignore_query:
+                continue
 
             # Determine if the ine should be skipped
             if (ignore_tool == warning_tool) and (ignore_query == warning_query):
